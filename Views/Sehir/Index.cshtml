@@ -1,0 +1,29 @@
+@model IEnumerable<Sehir>
+@{
+    ViewData["Title"] = "Şehirler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Şehirler</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Şehir</a>
+</div>
+
+<table class="table table-hover">
+    <thead class="table-light">
+        <tr><th>#</th><th>Şehir</th><th>Terminal Sayısı</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.CityId</td>
+                <td>@s.CityName</td>
+                <td>@s.TerminalSayisi</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@s.CityId" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                    <partial name="_SilButonu" model='("Delete", s.CityId, s.CityName)' />
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

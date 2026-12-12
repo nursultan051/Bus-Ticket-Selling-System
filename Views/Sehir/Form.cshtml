@@ -1,0 +1,23 @@
+@model Sehir
+@{
+    var yeni = Model.CityId == 0;
+    ViewData["Title"] = yeni ? "Yeni Şehir" : "Şehir Düzenle";
+}
+
+<div class="row justify-content-center"><div class="col-lg-5">
+    <h2 class="mb-3">@ViewData["Title"]</h2>
+    <form asp-action="@(yeni ? "Create" : "Edit")" asp-route-id="@(yeni ? "" : Model.CityId.ToString())" method="post" class="card card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="CityName" class="form-label"></label>
+            <input asp-for="CityName" class="form-control" />
+            <span asp-validation-for="CityName" class="text-danger"></span>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </div>
+    </form>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

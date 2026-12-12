@@ -1,0 +1,76 @@
+@model Kullanici
+@{
+    var yeni = Model.UserId == 0;
+    ViewData["Title"] = yeni ? "Yeni Kullanıcı" : "Kullanıcı Düzenle";
+}
+
+<div class="row justify-content-center"><div class="col-lg-7">
+    <h2 class="mb-3">@ViewData["Title"]</h2>
+    <form asp-action="@(yeni ? "Create" : "Edit")" asp-route-id="@(yeni ? "" : Model.UserId.ToString())" method="post" class="card card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="FirstName" class="form-label"></label>
+                <input asp-for="FirstName" class="form-control" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="LastName" class="form-label"></label>
+                <input asp-for="LastName" class="form-control" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-7 mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-5 mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="RoleId" class="form-label"></label>
+                <select asp-for="RoleId" asp-items="ViewBag.Roller" class="form-select" id="RoleId"></select>
+            </div>
+            <div class="col-md-6 mb-3" id="firmaAlani">
+                <label asp-for="CompanyId" class="form-label"></label>
+                <select asp-for="CompanyId" asp-items="ViewBag.Firmalar" class="form-select">
+                    <option value="">Seçin</option>
+                </select>
+                <span asp-validation-for="CompanyId" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+            @if (!yeni)
+            {
+                <div class="form-text">Değiştirmek istemiyorsanız boş bırakın.</div>
+            }
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </div>
+    </form>
+</div></div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Firma alanı yalnızca "Firma Yetkilisi" (rol 2) için gösterilir
+        (function () {
+            var rol = document.getElementById('RoleId');
+            var alan = document.getElementById('firmaAlani');
+            function guncelle() { alan.style.display = rol.value === '2' ? '' : 'none'; }
+            rol.addEventListener('change', guncelle);
+            guncelle();
+        })();
+    </script>
+}

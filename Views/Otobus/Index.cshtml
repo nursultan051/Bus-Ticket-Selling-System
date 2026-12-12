@@ -1,0 +1,42 @@
+@model IEnumerable<Otobus>
+@{
+    ViewData["Title"] = "Otobüsler";
+    var admin = User.IsInRole("Admin");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Otobüsler</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Otobüs</a>
+</div>
+
+<table class="table table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>#</th><th>Plaka</th><th>Tip</th>
+            @if (admin) { <th>Firma</th> }
+            <th>Koltuk</th><th>Sefer</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td>@o.BusId</td>
+                <td class="fw-semibold">@o.PlateNo</td>
+                <td>@o.TypeName</td>
+                @if (admin) { <td>@o.CompanyName</td> }
+                <td>@o.KoltukSayisi</td>
+                <td>@o.SeferSayisi</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@o.BusId" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                    <partial name="_SilButonu" model='("Delete", o.BusId, o.PlateNo)' />
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz otobüs eklenmemiş.</div>
+}
+<p class="text-muted small">Koltuklar otobüs eklenirken <code>trg_otobus_koltuk</code> trigger'ı ile otomatik oluşturulur (2+1: 30, 2+2: 40, VIP: 27).</p>

@@ -1,0 +1,46 @@
+@model SeferAramaViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="p-4 p-md-5 mb-4 bg-light rounded-3 border">
+    <h1 class="display-6 fw-bold">Otobüs Bileti Al</h1>
+    <p class="lead text-muted mb-4">Seferleri arayın, koltuğunuzu seçin, biletinizi hemen alın.</p>
+
+    @if (ViewBag.DbHata != null)
+    {
+        <div class="alert alert-danger">@ViewBag.DbHata</div>
+    }
+
+    <partial name="_AramaFormu" model="Model" />
+</div>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card h-100"><div class="card-body">
+                <h5 class="card-title">Biletlerim</h5>
+                <p class="card-text text-muted">Aldığınız biletleri görüntüleyin veya iptal edin.</p>
+                <a asp-controller="Bilet" asp-action="Biletlerim" class="btn btn-outline-primary btn-sm">Git</a>
+            </div></div>
+        </div>
+        @if (User.IsInRole("Admin") || User.IsInRole("Firma"))
+        {
+            <div class="col-md-4">
+                <div class="card h-100"><div class="card-body">
+                    <h5 class="card-title">Sefer Yönetimi</h5>
+                    <p class="card-text text-muted">Sefer ekleyin, düzenleyin, yolcu listelerini görün.</p>
+                    <a asp-controller="Sefer" asp-action="Index" class="btn btn-outline-primary btn-sm">Git</a>
+                </div></div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100"><div class="card-body">
+                    <h5 class="card-title">Raporlar</h5>
+                    <p class="card-text text-muted">Gelir, doluluk ve güzergah raporları.</p>
+                    <a asp-controller="Rapor" asp-action="Index" class="btn btn-outline-primary btn-sm">Git</a>
+                </div></div>
+            </div>
+        }
+    </div>
+}

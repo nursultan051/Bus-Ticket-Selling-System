@@ -1,0 +1,40 @@
+@model IEnumerable<Firma>
+@{
+    ViewData["Title"] = "Firmalar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Firmalar</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Firma</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto"><input name="q" value="@ViewBag.Q" class="form-control" placeholder="Firma adı ara..." /></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Ara</button></div>
+</form>
+
+<table class="table table-hover">
+    <thead class="table-light">
+        <tr><th>#</th><th>Firma Adı</th><th>Telefon</th><th>E-posta</th><th>Otobüs</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var f in Model)
+        {
+            <tr>
+                <td>@f.CompanyId</td>
+                <td>@f.CompanyName</td>
+                <td>@f.Phone</td>
+                <td>@f.Email</td>
+                <td>@f.OtobusSayisi</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@f.CompanyId" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                    <partial name="_SilButonu" model='("Delete", f.CompanyId, f.CompanyName)' />
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Kayıt bulunamadı.</div>
+}

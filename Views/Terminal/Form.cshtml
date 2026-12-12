@@ -1,0 +1,35 @@
+@model Terminal
+@{
+    var yeni = Model.TerminalId == 0;
+    ViewData["Title"] = yeni ? "Yeni Terminal" : "Terminal Düzenle";
+}
+
+<div class="row justify-content-center"><div class="col-lg-6">
+    <h2 class="mb-3">@ViewData["Title"]</h2>
+    <form asp-action="@(yeni ? "Create" : "Edit")" asp-route-id="@(yeni ? "" : Model.TerminalId.ToString())" method="post" class="card card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="TerminalName" class="form-label"></label>
+            <input asp-for="TerminalName" class="form-control" />
+            <span asp-validation-for="TerminalName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="CityId" class="form-label"></label>
+            <select asp-for="CityId" asp-items="ViewBag.Sehirler" class="form-select">
+                <option value="">Seçin</option>
+            </select>
+            <span asp-validation-for="CityId" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label"></label>
+            <input asp-for="Address" class="form-control" />
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </div>
+    </form>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

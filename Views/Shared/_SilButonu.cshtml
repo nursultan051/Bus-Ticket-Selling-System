@@ -1,0 +1,6 @@
+@* Kullanım: <partial name="_SilButonu" model='("Delete", 5, "Kayıt adı")' /> *@
+@model (string Action, int Id, string Ad)
+<form asp-action="@Model.Action" asp-route-id="@Model.Id" method="post" class="d-inline"
+      onsubmit='return confirm(@Json.Serialize(Model.Ad + " silinsin mi?"));'>
+    <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+</form>

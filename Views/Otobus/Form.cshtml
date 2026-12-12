@@ -1,0 +1,42 @@
+@model Otobus
+@{
+    var yeni = Model.BusId == 0;
+    ViewData["Title"] = yeni ? "Yeni Otobüs" : "Otobüs Düzenle";
+}
+
+<div class="row justify-content-center"><div class="col-lg-6">
+    <h2 class="mb-3">@ViewData["Title"]</h2>
+    <form asp-action="@(yeni ? "Create" : "Edit")" asp-route-id="@(yeni ? "" : Model.BusId.ToString())" method="post" class="card card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="PlateNo" class="form-label"></label>
+            <input asp-for="PlateNo" class="form-control" placeholder="34 ABC 123" />
+            <span asp-validation-for="PlateNo" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="TypeName" class="form-label"></label>
+            <select asp-for="TypeName" asp-items="ViewBag.Tipler" class="form-select"></select>
+            <span asp-validation-for="TypeName" class="text-danger"></span>
+            @if (!yeni)
+            {
+                <div class="form-text">Tip değişirse koltuklar yeniden oluşturulur (bilet satılmış otobüste izin verilmez).</div>
+            }
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="mb-3">
+                <label asp-for="CompanyId" class="form-label"></label>
+                <select asp-for="CompanyId" asp-items="ViewBag.Firmalar" class="form-select">
+                    <option value="">Seçin</option>
+                </select>
+                <span asp-validation-for="CompanyId" class="text-danger"></span>
+            </div>
+        }
+        <div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </div>
+    </form>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

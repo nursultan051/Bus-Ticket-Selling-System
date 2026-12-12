@@ -1,0 +1,59 @@
+@model SeferForm
+@{
+    var yeni = Model.TripId == 0;
+    ViewData["Title"] = yeni ? "Yeni Sefer" : "Sefer Düzenle";
+}
+
+<div class="row justify-content-center"><div class="col-lg-7">
+    <h2 class="mb-3">@ViewData["Title"]</h2>
+    <form asp-action="@(yeni ? "Create" : "Edit")" asp-route-id="@(yeni ? "" : Model.TripId.ToString())" method="post" class="card card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="RouteId" class="form-label"></label>
+            <select asp-for="RouteId" asp-items="ViewBag.Guzergahlar" class="form-select">
+                <option value="">Seçin</option>
+            </select>
+            <span asp-validation-for="RouteId" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="BusId" class="form-label"></label>
+            <select asp-for="BusId" asp-items="ViewBag.Otobusler" class="form-select">
+                <option value="">Seçin</option>
+            </select>
+            <span asp-validation-for="BusId" class="text-danger"></span>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="DepartureTime" class="form-label"></label>
+                <input asp-for="DepartureTime" type="datetime-local" class="form-control"
+                       value="@(Model.DepartureTime?.ToString("yyyy-MM-ddTHH:mm"))" />
+                <span asp-validation-for="DepartureTime" class="text-danger"></span>
+                <div class="form-text">Varış zamanı güzergah süresinden otomatik hesaplanır.</div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="Price" class="form-label"></label>
+                <input asp-for="Price" class="form-control" inputmode="decimal" placeholder="750,00" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="PlatformNo" class="form-label"></label>
+                <input asp-for="PlatformNo" class="form-control" />
+                <span asp-validation-for="PlatformNo" class="text-danger"></span>
+            </div>
+        </div>
+        @if (!yeni)
+        {
+            <div class="mb-3">
+                <label asp-for="StatusId" class="form-label"></label>
+                <select asp-for="StatusId" asp-items="ViewBag.Durumlar" class="form-select"></select>
+                <div class="form-text">"Tamamlandı" seçilirse aktif biletler otomatik "Kullanıldı" olur; "İptal" seçilirse biletler iptal edilir (trigger).</div>
+            </div>
+        }
+        <div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </div>
+    </form>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

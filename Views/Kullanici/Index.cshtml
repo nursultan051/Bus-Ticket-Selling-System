@@ -1,0 +1,47 @@
+@model IEnumerable<Kullanici>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    string? seciliRol = (ViewBag.Rol as int?)?.ToString();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Kullanıcılar</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Kullanıcı</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="rol" class="form-select">
+            <option value="">Tüm roller</option>
+            @foreach (var r in (SelectList)ViewBag.Roller)
+            {
+                <option value="@r.Value" selected="@(r.Value == seciliRol)">@r.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><input name="q" value="@ViewBag.Q" class="form-control" placeholder="Ad, soyad veya e-posta" /></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Filtrele</button></div>
+</form>
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr><th>#</th><th>Ad Soyad</th><th>E-posta</th><th>Telefon</th><th>Rol</th><th>Firma</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.UserId</td>
+                <td>@u.FirstName @u.LastName</td>
+                <td>@u.Email</td>
+                <td>@u.Phone</td>
+                <td><span class="badge @(u.RoleId == 1 ? "bg-danger" : u.RoleId == 2 ? "bg-warning text-dark" : "bg-secondary")">@u.RoleName</span></td>
+                <td>@u.CompanyName</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@u.UserId" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                    <partial name="_SilButonu" model='("Delete", u.UserId, u.FirstName + " " + u.LastName)' />
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

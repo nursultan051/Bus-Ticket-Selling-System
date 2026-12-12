@@ -1,0 +1,55 @@
+@model IEnumerable<BiletSatir>
+@{
+    ViewData["Title"] = "Biletlerim";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Biletlerim</h2>
+    <a asp-action="Ara" class="btn btn-primary">Yeni Bilet Al</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz biletiniz yok.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Bilet No</th><th>Güzergah</th><th>Kalkış</th><th>Koltuk</th>
+                    <th>Yolcu</th><th class="text-end">Ödenen</th><th>Durum</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    var aktif = b.Durum == "Aktif";
+                    var iptalEdilebilir = aktif && b.KalkisZamani.AddHours(-1) > DateTime.Now;
+                    <tr class="@(aktif ? "" : "text-muted")">
+                        <td>#@b.BiletId</td>
+                        <td>@b.Kalkis → @b.Varis</td>
+                        <td>@b.KalkisZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@b.KoltukNo</td>
+                        <td>@b.Yolcu</td>
+                        <td class="text-end">@b.Odenen.ToString("N2") ₺</td>
+                        <td>
+                            <span class="badge @(b.Durum == "Aktif" ? "bg-success" : b.Durum == "İptal" ? "bg-danger" : "bg-secondary")">@b.Durum</span>
+                        </td>
+                        <td class="text-end">
+                            @if (iptalEdilebilir)
+                            {
+                                <form asp-action="Iptal" asp-route-id="@b.BiletId" method="post"
+                                      onsubmit="return confirm('#@b.BiletId numaralı bileti iptal etmek istediğinize emin misiniz?');">
+                                    <button class="btn btn-outline-danger btn-sm">İptal Et</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted small">Biletler kalkıştan en geç 1 saat önce iptal edilebilir.</p>
+}

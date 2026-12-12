@@ -1,0 +1,101 @@
+@model RaporViewModel
+@{
+    ViewData["Title"] = "Raporlar";
+    var admin = User.IsInRole("Admin");
+}
+
+<h2 class="mb-3">Raporlar @(admin ? "" : "— " + Model.FirmaGelirleri.FirstOrDefault()?.CompanyName)</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-bg-primary"><div class="card-body">
+            <div class="small">Toplam Gelir</div>
+            <div class="fs-3 fw-bold">@Model.FirmaGelirleri.Sum(x => x.ToplamGelir).ToString("N2") ₺</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-success"><div class="card-body">
+            <div class="small">Satılan Bilet</div>
+            <div class="fs-3 fw-bold">@Model.FirmaGelirleri.Sum(x => x.BiletSayisi)</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-secondary"><div class="card-body">
+            <div class="small">Sefer Sayısı</div>
+            <div class="fs-3 fw-bold">@Model.FirmaGelirleri.Sum(x => x.SeferSayisi)</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    @if (admin)
+    {
+        <div class="col-lg-6">
+            <div class="card h-100"><div class="card-body">
+                <h5 class="card-title">Firmalara Göre Gelir <small class="text-muted fs-6">(vw_firma_gelir)</small></h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Firma</th><th>Sefer</th><th>Bilet</th><th class="text-end">Gelir</th></tr></thead>
+                    <tbody>
+                        @foreach (var f in Model.FirmaGelirleri)
+                        {
+                            <tr><td>@f.CompanyName</td><td>@f.SeferSayisi</td><td>@f.BiletSayisi</td><td class="text-end">@f.ToplamGelir.ToString("N2") ₺</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div></div>
+        </div>
+    }
+
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h5 class="card-title">Popüler Güzergahlar <small class="text-muted fs-6">(fn_rapor_populer_guzergah)</small></h5>
+            <table class="table table-sm">
+                <thead><tr><th>Güzergah</th><th>Sefer</th><th>Bilet</th><th class="text-end">Gelir</th></tr></thead>
+                <tbody>
+                    @foreach (var g in Model.Guzergahlar)
+                    {
+                        <tr><td>@g.Kalkis → @g.Varis</td><td>@g.SeferSayisi</td><td>@g.BiletSayisi</td><td class="text-end">@g.Gelir.ToString("N2") ₺</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div></div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h5 class="card-title">Günlük Satış / İptal <small class="text-muted fs-6">(fn_rapor_gunluk_satis)</small></h5>
+            <table class="table table-sm">
+                <thead><tr><th>Gün</th><th>Satış</th><th>İptal</th><th class="text-end">Ciro</th></tr></thead>
+                <tbody>
+                    @foreach (var g in Model.GunlukSatislar)
+                    {
+                        <tr><td>@g.Gun.ToString("dd.MM.yyyy")</td><td>@g.Satis</td><td>@g.Iptal</td><td class="text-end">@g.Ciro.ToString("N2") ₺</td></tr>
+                    }
+                </tbody>
+            </table>
+            @if (!Model.GunlukSatislar.Any())
+            {
+                <p class="text-muted">Kayıt yok.</p>
+            }
+        </div></div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h5 class="card-title">Sefer Doluluk Oranları <small class="text-muted fs-6">(vw_sefer_doluluk)</small></h5>
+            <table class="table table-sm">
+                <thead><tr><th>Sefer</th><th>Tarih</th><th>Doluluk</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model.Seferler)
+                    {
+                        <tr>
+                            <td>@s.Kalkis → @s.Varis <small class="text-muted">@(admin ? s.CompanyName : "")</small></td>
+                            <td>@s.DepartureTime.ToString("dd.MM HH:mm")</td>
+                            <td>%@(s.DolulukYuzde ?? 0) <small class="text-muted">(@s.Satilan/@s.Kapasite)</small></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div></div>
+    </div>
+</div>

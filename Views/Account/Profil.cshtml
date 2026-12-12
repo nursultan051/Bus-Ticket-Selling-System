@@ -1,0 +1,58 @@
+@model ProfilViewModel
+@{
+    ViewData["Title"] = "Profilim";
+    var sifre = (SifreDegistirViewModel)ViewBag.Sifre;
+}
+
+<h2 class="mb-3">Profilim</h2>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <form asp-action="Profil" method="post" class="card card-body">
+            <h5 class="card-title">Bilgilerim</h5>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label class="form-label">E-posta</label>
+                <input value="@Model.Email" class="form-control" disabled />
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+            </div>
+            <div><button type="submit" class="btn btn-primary">Kaydet</button></div>
+        </form>
+    </div>
+
+    <div class="col-lg-6">
+        <form asp-action="SifreDegistir" method="post" class="card card-body">
+            <h5 class="card-title">Şifre Değiştir</h5>
+            <div class="mb-3">
+                <label asp-for="@sifre.EskiSifre" class="form-label"></label>
+                <input asp-for="@sifre.EskiSifre" name="EskiSifre" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="@sifre.YeniSifre" class="form-label"></label>
+                <input asp-for="@sifre.YeniSifre" name="YeniSifre" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="@sifre.YeniSifreTekrar" class="form-label"></label>
+                <input asp-for="@sifre.YeniSifreTekrar" name="YeniSifreTekrar" class="form-control" />
+            </div>
+            <div><button type="submit" class="btn btn-warning">Şifreyi Değiştir</button></div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

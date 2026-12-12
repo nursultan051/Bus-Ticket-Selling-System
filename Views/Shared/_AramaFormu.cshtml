@@ -1,0 +1,30 @@
+@model SeferAramaViewModel
+<form asp-controller="Bilet" asp-action="Ara" method="get" class="row g-2 align-items-end">
+    <div class="col-md-4">
+        <label asp-for="Kalkis" class="form-label"></label>
+        <select asp-for="Kalkis" class="form-select" required>
+            <option value="">Şehir seçin</option>
+            @foreach (var s in Model.Sehirler)
+            {
+                <option value="@s" selected="@(s == Model.Kalkis)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Varis" class="form-label"></label>
+        <select asp-for="Varis" class="form-select" required>
+            <option value="">Şehir seçin</option>
+            @foreach (var s in Model.Sehirler)
+            {
+                <option value="@s" selected="@(s == Model.Varis)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="Tarih" class="form-label"></label>
+        <input asp-for="Tarih" type="date" class="form-control" value="@(Model.Tarih?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">Sefer Ara</button>
+    </div>
+</form>

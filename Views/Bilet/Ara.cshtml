@@ -1,0 +1,57 @@
+@model SeferAramaViewModel
+@{
+    ViewData["Title"] = "Sefer Ara";
+}
+
+<h2 class="mb-3">Sefer Ara</h2>
+
+<div class="card mb-4"><div class="card-body">
+    <partial name="_AramaFormu" model="Model" />
+    <div class="form-text mt-2">Tarihi boş bırakırsanız ileri tarihli tüm seferler listelenir.</div>
+</div></div>
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+@if (Model.Sonuclar != null)
+{
+    <h5>@Model.Kalkis → @Model.Varis @(Model.Tarih.HasValue ? "· " + Model.Tarih.Value.ToString("dd.MM.yyyy") : "")</h5>
+
+    @if (Model.Sonuclar.Count == 0)
+    {
+        <div class="alert alert-info">Bu kriterlere uygun sefer bulunamadı. Farklı bir tarih deneyin veya tarihi boş bırakın.</div>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var s in Model.Sonuclar)
+            {
+                <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+                    <div>
+                        <div class="fw-bold">@s.Firma</div>
+                        <small class="text-muted">@s.Plaka</small>
+                    </div>
+                    <div class="text-center">
+                        <div class="fs-5">@s.KalkisZamani.ToString("HH:mm") → @s.VarisZamani.ToString("HH:mm")</div>
+                        <small class="text-muted">@s.KalkisZamani.ToString("dd.MM.yyyy dddd")</small>
+                    </div>
+                    <div class="text-center">
+                        <span class="badge @(s.BosKoltuk > 5 ? "bg-success" : s.BosKoltuk > 0 ? "bg-warning text-dark" : "bg-danger")">
+                            @s.BosKoltuk boş koltuk
+                        </span>
+                    </div>
+                    <div class="text-end">
+                        <div class="fs-5 fw-bold text-primary">@s.Fiyat.ToString("N2") ₺</div>
+                        @if (s.BosKoltuk > 0)
+                        {
+                            <a asp-action="Koltuk" asp-route-id="@s.SeferId" class="btn btn-primary btn-sm">Koltuk Seç</a>
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary btn-sm" disabled>Dolu</button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}

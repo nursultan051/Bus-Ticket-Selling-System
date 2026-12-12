@@ -1,0 +1,118 @@
+@model KoltukSecimViewModel
+@{
+    ViewData["Title"] = "Koltuk Seçimi";
+    var s = Model.Sefer;
+    // 2+2: sırada 4 koltuk (2 | koridor | 2), 2+1 ve VIP: sırada 3 koltuk (1 | koridor | 2)
+    var sira = Model.OtobusTipi == "2+2" ? 4 : 3;
+    var solAdet = Model.OtobusTipi == "2+2" ? 2 : 1;
+    var satinAlinabilir = s.StatusId == 1 && s.DepartureTime > DateTime.Now;
+}
+
+<h2 class="mb-1">@s.Kalkis → @s.Varis</h2>
+<p class="text-muted">
+    @s.CompanyName · @s.PlateNo (@Model.OtobusTipi) ·
+    @s.DepartureTime.ToString("dd.MM.yyyy HH:mm") → @s.ArrivalTime.ToString("HH:mm") ·
+    <strong class="text-primary">@s.Price.ToString("N2") ₺</strong>
+</p>
+
+@if (!satinAlinabilir)
+{
+    <div class="alert alert-warning">Bu sefer için bilet satışı yapılamaz (durum: @s.SeferDurumu).</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <h5 class="card-title">Koltuk Planı</h5>
+            <div class="d-flex gap-3 small mb-3">
+                <span><span class="koltuk bos d-inline-block"></span> Boş</span>
+                <span><span class="koltuk dolu d-inline-block"></span> Dolu</span>
+                <span><span class="koltuk secili d-inline-block"></span> Seçili</span>
+            </div>
+            <div class="otobus">
+                <div class="text-end small text-muted mb-2">Ön (şoför) ▲</div>
+                @for (int i = 0; i < Model.Koltuklar.Count; i += sira)
+                {
+                    <div class="d-flex justify-content-center mb-2">
+                        @for (int j = 0; j < sira && i + j < Model.Koltuklar.Count; j++)
+                        {
+                            var k = Model.Koltuklar[i + j];
+                            if (j == solAdet)
+                            {
+                                <div class="koridor"></div>
+                            }
+                            <button type="button"
+                                    class="koltuk @(k.Dolu ? "dolu" : "bos") @(Model.Form.SeatNo == k.KoltukNo ? "secili" : "")"
+                                    data-no="@k.KoltukNo" @(k.Dolu || !satinAlinabilir ? "disabled" : "")
+                                    title="@(k.Dolu ? $"Koltuk {k.KoltukNo} (dolu)" : $"Koltuk {k.KoltukNo}")">
+                                @k.KoltukNo
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        </div></div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            <h5 class="card-title">Yolcu Bilgileri</h5>
+
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <div class="alert alert-info">
+                    Bilet almak için <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">giriş yapın</a>
+                    veya <a asp-controller="Account" asp-action="Register">üye olun</a>.
+                </div>
+            }
+            else if (satinAlinabilir)
+            {
+                <form asp-action="Satinal" method="post">
+                    <div asp-validation-summary="All" class="text-danger"></div>
+                    <input type="hidden" asp-for="Form.TripId" />
+
+                    <div class="mb-3">
+                        <label asp-for="Form.SeatNo" class="form-label"></label>
+                        <input asp-for="Form.SeatNo" class="form-control" readonly placeholder="Plandan koltuk seçin" />
+                        <span asp-validation-for="Form.SeatNo" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Form.TcNo" class="form-label"></label>
+                        <input asp-for="Form.TcNo" class="form-control" maxlength="11" inputmode="numeric" />
+                        <span asp-validation-for="Form.TcNo" class="text-danger"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Form.FirstName" class="form-label"></label>
+                            <input asp-for="Form.FirstName" class="form-control" />
+                            <span asp-validation-for="Form.FirstName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Form.LastName" class="form-label"></label>
+                            <input asp-for="Form.LastName" class="form-control" />
+                            <span asp-validation-for="Form.LastName" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fs-5">Tutar: <strong>@s.Price.ToString("N2") ₺</strong></span>
+                        <button type="submit" class="btn btn-success">Bileti Satın Al</button>
+                    </div>
+                </form>
+            }
+        </div></div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.koltuk[data-no]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                document.querySelectorAll('.koltuk.secili').forEach(function (x) { x.classList.remove('secili'); });
+                b.classList.add('secili');
+                var input = document.getElementById('Form_SeatNo');
+                if (input) { input.value = b.dataset.no; $(input).valid && $(input).valid(); }
+            });
+        });
+    </script>
+}

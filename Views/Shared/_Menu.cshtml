@@ -1,0 +1,76 @@
+@* Role göre değişen menü. _Layout.cshtml içinde <partial name="_Menu" /> ile çağrılır. *@
+@{
+    var girisli = User.Identity?.IsAuthenticated == true;
+    var admin = User.IsInRole("Admin");
+    var firma = User.IsInRole("Firma");
+}
+<ul class="navbar-nav me-auto">
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Bilet" asp-action="Ara">Sefer Ara</a>
+    </li>
+
+    @if (girisli)
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Bilet" asp-action="Biletlerim">Biletlerim</a>
+        </li>
+    }
+
+    @if (admin || firma)
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Sefer" asp-action="Index">Seferler</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Otobus" asp-action="Index">Otobüsler</a>
+        </li>
+    }
+
+    @if (admin)
+    {
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" asp-controller="Firma" asp-action="Index">Firmalar</a></li>
+                <li><a class="dropdown-item" asp-controller="Sehir" asp-action="Index">Şehirler</a></li>
+                <li><a class="dropdown-item" asp-controller="Terminal" asp-action="Index">Terminaller</a></li>
+                <li><a class="dropdown-item" asp-controller="Guzergah" asp-action="Index">Güzergahlar</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" asp-controller="Kullanici" asp-action="Index">Kullanıcılar</a></li>
+            </ul>
+        </li>
+    }
+
+    @if (admin || firma)
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Rapor" asp-action="Index">Raporlar</a>
+        </li>
+    }
+</ul>
+
+<ul class="navbar-nav align-items-lg-center">
+    @if (girisli)
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Account" asp-action="Profil">
+                @User.Identity!.Name
+                <span class="badge bg-light text-primary">@(admin ? "Admin" : firma ? "Firma Yetkilisi" : "Yolcu")</span>
+            </a>
+        </li>
+        <li class="nav-item ms-lg-2">
+            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-light btn-sm">Çıkış</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Account" asp-action="Login">Giriş</a>
+        </li>
+        <li class="nav-item">
+            <a class="btn btn-light btn-sm ms-lg-2" asp-controller="Account" asp-action="Register">Üye Ol</a>
+        </li>
+    }
+</ul>

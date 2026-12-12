@@ -1,0 +1,32 @@
+@model IEnumerable<Guzergah>
+@{
+    ViewData["Title"] = "Güzergahlar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Güzergahlar</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Güzergah</a>
+</div>
+
+<table class="table table-hover">
+    <thead class="table-light">
+        <tr><th>#</th><th>Kalkış</th><th>Varış</th><th>Mesafe</th><th>Süre</th><th>Sefer</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var g in Model)
+        {
+            <tr>
+                <td>@g.RouteId</td>
+                <td>@g.Kalkis <small class="text-muted">(@g.KalkisTerminal)</small></td>
+                <td>@g.Varis <small class="text-muted">(@g.VarisTerminal)</small></td>
+                <td>@g.DistanceKm km</td>
+                <td>@(g.DurationMin / 60) sa @(g.DurationMin % 60) dk</td>
+                <td>@g.SeferSayisi</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@g.RouteId" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                    <partial name="_SilButonu" model='("Delete", g.RouteId, g.Kalkis + " → " + g.Varis)' />
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

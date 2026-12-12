@@ -1,0 +1,44 @@
+@model Guzergah
+@{
+    var yeni = Model.RouteId == 0;
+    ViewData["Title"] = yeni ? "Yeni Güzergah" : "Güzergah Düzenle";
+}
+
+<div class="row justify-content-center"><div class="col-lg-6">
+    <h2 class="mb-3">@ViewData["Title"]</h2>
+    <form asp-action="@(yeni ? "Create" : "Edit")" asp-route-id="@(yeni ? "" : Model.RouteId.ToString())" method="post" class="card card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="OriginTerminalId" class="form-label"></label>
+            <select asp-for="OriginTerminalId" asp-items="ViewBag.Terminaller" class="form-select">
+                <option value="">Seçin</option>
+            </select>
+            <span asp-validation-for="OriginTerminalId" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="DestTerminalId" class="form-label"></label>
+            <select asp-for="DestTerminalId" asp-items="ViewBag.Terminaller" class="form-select">
+                <option value="">Seçin</option>
+            </select>
+            <span asp-validation-for="DestTerminalId" class="text-danger"></span>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="DistanceKm" class="form-label"></label>
+                <input asp-for="DistanceKm" class="form-control" />
+                <span asp-validation-for="DistanceKm" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="DurationMin" class="form-label"></label>
+                <input asp-for="DurationMin" class="form-control" />
+                <span asp-validation-for="DurationMin" class="text-danger"></span>
+            </div>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </div>
+    </form>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

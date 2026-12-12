@@ -1,0 +1,79 @@
+@model IEnumerable<SeferSatir>
+@{
+    ViewData["Title"] = "Seferler";
+    var admin = User.IsInRole("Admin");
+    string Renk(int durum) => durum switch { 1 => "bg-primary", 2 => "bg-info text-dark", 3 => "bg-secondary", _ => "bg-danger" };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Seferler</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Sefer</a>
+</div>
+
+<form method="get" class="row g-2 align-items-center mb-3">
+    <div class="col-auto">
+        <select name="durum" asp-items="ViewBag.Durumlar" class="form-select">
+            <option value="">Tüm durumlar</option>
+        </select>
+    </div>
+    <div class="col-auto form-check ms-2">
+        <input type="checkbox" name="gecmis" value="true" class="form-check-input" id="gecmis" @(ViewBag.Gecmis == true ? "checked" : "") />
+        <label for="gecmis" class="form-check-label">Geçmiş seferleri de göster</label>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Filtrele</button></div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>#</th><th>Güzergah</th><th>Kalkış</th><th>Varış</th>
+            @if (admin) { <th>Firma</th> }
+            <th>Plaka</th><th class="text-end">Fiyat</th><th>Doluluk</th><th>Durum</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.TripId</td>
+                <td>@s.Kalkis → @s.Varis</td>
+                <td>@s.DepartureTime.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@s.ArrivalTime.ToString("dd.MM HH:mm")</td>
+                @if (admin) { <td>@s.CompanyName</td> }
+                <td>@s.PlateNo</td>
+                <td class="text-end">@s.Price.ToString("N2") ₺</td>
+                <td style="min-width:120px">
+                    <div class="progress" role="progressbar" title="@s.Satilan / @s.Kapasite">
+                        <div class="progress-bar" style="width:@((s.DolulukYuzde ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                    </div>
+                    <small class="text-muted">@s.Satilan / @s.Kapasite</small>
+                </td>
+                <td><span class="badge @Renk(s.StatusId)">@s.SeferDurumu</span></td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Yolcular" asp-route-id="@s.TripId" class="btn btn-outline-secondary btn-sm">Yolcular</a>
+                    @if (s.StatusId != 4)
+                    {
+                        <a asp-action="Edit" asp-route-id="@s.TripId" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                    }
+                    @if (s.StatusId is 1 or 2)
+                    {
+                        <form asp-action="Iptal" asp-route-id="@s.TripId" method="post" class="d-inline"
+                              onsubmit="return confirm('Sefer iptal edilsin mi? Satılmış tüm biletler de iptal edilecek.');">
+                            <button class="btn btn-outline-warning btn-sm">İptal</button>
+                        </form>
+                    }
+                    @if (s.Satilan == 0)
+                    {
+                        <partial name="_SilButonu" model='("Delete", s.TripId, $"{s.TripId} numaralı sefer")' />
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Sefer bulunamadı.</div>
+}
